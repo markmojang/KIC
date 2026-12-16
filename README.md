@@ -4,15 +4,15 @@ Full-stack Dollar-Cost Averaging (DCA) investment planning web application (KIC 
 
 ## Tech Stack & Rationale
 
-- **Frontend — Next.js (App Router), TypeScript, Tailwind CSS, Recharts:** Clean routing (`/` calculator & `/plans/[id]` detail page), fast responsive UI, and clear stacked bar visualization for principal vs. compound profit.
-- **Backend — Express.js, TypeScript, Zod:** Keeps Frontend and Backend in one language (TypeScript) for simple local setup, with strict Zod validation returning `400 Bad Request` on invalid inputs and server-side DCA calculation as the single source of truth.
-- **Database — PostgreSQL + Prisma ORM:** Structured relational storage suited for financial data, `JSONB` for yearly breakdowns, and type-safe CRUD with reproducible migrations.
+- **Frontend — Next.js (App Router), TypeScript, Tailwind CSS, Recharts:** 
+- **Backend — Express.js, TypeScript, Zod:**
+- **Database — PostgreSQL + Prisma ORM:** 
 
 ## Setup & Run Instructions
 
 ### Prerequisites
 - Node.js `>= 20` and npm
-- PostgreSQL running locally on port `5432` (or Docker via `docker compose up -d`)
+- PostgreSQL running locally on port `5432` 
 
 ### 1. Backend (`http://localhost:4000`)
 ```bash
