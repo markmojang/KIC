@@ -4,9 +4,9 @@ Full-stack Dollar-Cost Averaging (DCA) investment planning web application (KIC 
 
 ## Tech Stack & Rationale
 
-- **Frontend — Next.js (App Router), TypeScript, Tailwind CSS, Recharts:** 
-- **Backend — Express.js, TypeScript, Zod:**
-- **Database — PostgreSQL + Prisma ORM:** 
+- **Frontend — Next.js (App Router), TypeScript, Tailwind CSS:** fast responsive UI and Commonly used
+- **Backend — Express.js, TypeScript, Zod:** Lightweight REST API sharing TypeScript across the stack and simple to use
+- **Database — PostgreSQL + Prisma ORM:** Structured relational storage suited for financial data, with Prisma handling schema migrations and type-safe CRUD queries cleanly.
 
 ## Setup & Run Instructions
 
@@ -51,7 +51,4 @@ Base URL: `http://localhost:4000/api`
 
 ## AI Usage Log
 
-- Used **Gemini (Antigravity)** for full-stack scaffolding, Express/Prisma API implementation, Next.js UI components, and unit tests, plus **Nano Banana** for initial UI mockups.
-- AI initially included a placeholder user avatar/bell in the UI mockup despite the no-login requirement, so those elements were removed from the actual frontend.
-- Replaced loose numeric coercion with strict Zod `z.number()` rules so empty strings, `null`, and non-numeric values return `400 Bad Request`, and pinned Prisma to v6 for `schema.prisma` compatibility.
-- Adjusted currency display to Thai Baht (`฿` / THB) and manually verified persistence, validation, and `.env` exclusion before pushing.
+Used **Gemini (Antigravity)** for tech stack planning, scaffolding, and API/UI coding, and **Nano Banana** for UI mockups. The initial AI output included a login avatar despite no auth requirement and defaulted to USD (`$`) without plan editing, which I fixed to THB (`฿`) with `PUT /api/plans/:id`
