@@ -97,6 +97,49 @@ router.post("/", async (req, res, next) => {
 });
 
 /**
+ * PUT /api/plans/:id
+ * Validates updated inputs, recomputes DCA server-side, and updates the saved plan.
+ */
+router.put("/:id", async (req, res, next) => {
+  try {
+    const id = req.params.id?.trim();
+    if (!id) {
+      res.status(400).json({ error: "Plan ID is required" });
+      return;
+    }
+
+    const parsed = createPlanSchema.parse(req.body);
+    const calculation = calculateDca({
+      initialLumpSum: parsed.initialLumpSum,
+      monthlyAmount: parsed.monthlyAmount,
+      durationYears: parsed.durationYears,
+      annualReturnRate: parsed.annualReturnRate,
+    });
+
+    const updated = await prisma.plan.update({
+      where: { id },
+      data: {
+        name: parsed.name,
+        targetAsset: parsed.targetAsset,
+        initialLumpSum: parsed.initialLumpSum,
+        monthlyAmount: parsed.monthlyAmount,
+        durationYears: parsed.durationYears,
+        annualReturnRate: parsed.annualReturnRate,
+        totalPrincipal: calculation.totalPrincipal,
+        compoundProfit: calculation.compoundProfit,
+        totalValue: calculation.totalValue,
+        yearlyBreakdown:
+          calculation.yearlyBreakdown as unknown as Prisma.InputJsonValue,
+      },
+    });
+
+    res.status(200).json({ data: serializePlan(updated) });
+  } catch (error) {
+    next(error);
+  }
+});
+
+/**
  * DELETE /api/plans/:id
  * Deletes a saved plan by ID.
  */

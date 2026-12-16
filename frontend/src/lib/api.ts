@@ -79,6 +79,16 @@ export async function createPlanApi(
   });
 }
 
+export async function updatePlanApi(
+  id: string,
+  input: CreatePlanInput
+): Promise<SavedPlan> {
+  return requestJson<SavedPlan>(`/plans/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    body: JSON.stringify(input),
+  });
+}
+
 export async function deletePlanApi(id: string): Promise<void> {
   await requestJson<{ message: string; id: string }>(
     `/plans/${encodeURIComponent(id)}`,

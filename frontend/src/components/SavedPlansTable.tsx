@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { AlertCircle, Eye, FolderOpen, Loader2, RefreshCw, Trash2 } from "lucide-react";
+import { AlertCircle, Eye, FolderOpen, Loader2, Pencil, RefreshCw, Trash2 } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
 import { SavedPlan } from "@/lib/types";
 
@@ -10,6 +10,8 @@ interface SavedPlansTableProps {
   isLoading: boolean;
   error: string | null;
   deletingId: string | null;
+  editingId?: string | null;
+  onEdit: (plan: SavedPlan) => void;
   onDelete: (id: string) => void;
   onRetry: () => void;
 }
@@ -19,6 +21,8 @@ export function SavedPlansTable({
   isLoading,
   error,
   deletingId,
+  editingId = null,
+  onEdit,
   onDelete,
   onRetry,
 }: SavedPlansTableProps) {
@@ -125,6 +129,19 @@ export function SavedPlansTable({
                           <Eye className="w-3.5 h-3.5" />
                           View Details
                         </Link>
+                        <button
+                          type="button"
+                          onClick={() => onEdit(plan)}
+                          aria-label={`Edit ${plan.name}`}
+                          className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                            editingId === plan.id
+                              ? "bg-amber-50 text-amber-800 border-amber-300"
+                              : "text-slate-700 bg-white border-slate-200 hover:bg-slate-50 hover:border-slate-300"
+                          }`}
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                          Edit
+                        </button>
                         <button
                           type="button"
                           onClick={() => onDelete(plan.id)}

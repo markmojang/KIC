@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, Check, Loader2, SlidersHorizontal } from "lucide-react";
+import { Bookmark, Check, Loader2, Pencil, SlidersHorizontal, X } from "lucide-react";
 import { CalculatorFormValues, ValidationErrors } from "@/lib/validation";
 
 interface CalculatorFormProps {
@@ -8,9 +8,11 @@ interface CalculatorFormProps {
   errors: ValidationErrors;
   isCalculating: boolean;
   isSaving: boolean;
+  editingPlanName?: string | null;
   onChange: (field: keyof CalculatorFormValues, value: string) => void;
   onCalculate: () => void;
   onSave: () => void;
+  onCancelEdit?: () => void;
 }
 
 export function CalculatorForm({
@@ -18,9 +20,11 @@ export function CalculatorForm({
   errors,
   isCalculating,
   isSaving,
+  editingPlanName = null,
   onChange,
   onCalculate,
   onSave,
+  onCancelEdit,
 }: CalculatorFormProps) {
   const inputBaseClass =
     "w-full bg-white border rounded-lg py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-colors tabular-nums";
@@ -208,9 +212,17 @@ export function CalculatorForm({
       </form>
 
       <div className="mt-6 pt-5 border-t border-slate-200 space-y-3">
-        <h3 className="text-sm font-semibold text-slate-900">
-          Save This Plan
-        </h3>
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold text-slate-900">
+            {editingPlanName ? "Edit Saved Plan" : "Save This Plan"}
+          </h3>
+          {editingPlanName && (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+              <Pencil className="w-3 h-3" />
+              Editing
+            </span>
+          )}
+        </div>
 
         <div>
           <label
@@ -235,24 +247,47 @@ export function CalculatorForm({
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={onSave}
-          disabled={isSaving || isCalculating}
-          className="w-full inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 disabled:opacity-60 disabled:cursor-not-allowed text-slate-900 border border-slate-300 font-medium text-sm py-2.5 px-4 rounded-lg transition-colors cursor-pointer"
-        >
-          {isSaving ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin" />
-              Saving Plan...
-            </>
-          ) : (
-            <>
-              <Bookmark className="w-4 h-4" />
-              Save Plan
-            </>
+        <div className={editingPlanName ? "grid grid-cols-2 gap-2" : ""}>
+          <button
+            type="button"
+            onClick={onSave}
+            disabled={isSaving || isCalculating}
+            className={`w-full inline-flex items-center justify-center gap-2 font-medium text-sm py-2.5 px-4 rounded-lg transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
+              editingPlanName
+                ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+                : "bg-white hover:bg-slate-50 text-slate-900 border border-slate-300"
+            }`}
+          >
+            {isSaving ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                {editingPlanName ? "Updating..." : "Saving Plan..."}
+              </>
+            ) : editingPlanName ? (
+              <>
+                <Check className="w-4 h-4" />
+                Update Plan
+              </>
+            ) : (
+              <>
+                <Bookmark className="w-4 h-4" />
+                Save Plan
+              </>
+            )}
+          </button>
+
+          {editingPlanName && onCancelEdit && (
+            <button
+              type="button"
+              onClick={onCancelEdit}
+              disabled={isSaving}
+              className="w-full inline-flex items-center justify-center gap-1.5 bg-white hover:bg-slate-50 disabled:opacity-60 text-slate-700 border border-slate-300 font-medium text-sm py-2.5 px-3 rounded-lg transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+              Cancel
+            </button>
           )}
-        </button>
+        </div>
       </div>
     </section>
   );

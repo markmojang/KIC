@@ -12,6 +12,7 @@ import {
   createPlanApi,
   deletePlanApi,
   getPlansApi,
+  updatePlanApi,
 } from "@/lib/api";
 import { DcaCalculationResult, SavedPlan } from "@/lib/types";
 import {
@@ -66,6 +67,7 @@ export default function HomePage() {
   const [isLoadingPlans, setIsLoadingPlans] = useState(true);
   const [plansError, setPlansError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [editingPlan, setEditingPlan] = useState<SavedPlan | null>(null);
 
   const handleRetryPlans = useCallback(async () => {
     setIsLoadingPlans(true);
@@ -176,6 +178,37 @@ export default function HomePage() {
     }
   }
 
+  function handleStartEdit(plan: SavedPlan) {
+    setEditingPlan(plan);
+    setFieldErrors({});
+    setCalcError(null);
+    setSuccessBanner(null);
+    setFormValues({
+      initialLumpSum: String(plan.initialLumpSum),
+      monthlyAmount: String(plan.monthlyAmount),
+      durationYears: String(plan.durationYears),
+      annualReturnRate: String(plan.annualReturnRate),
+      targetAsset: plan.targetAsset ?? "",
+      planName: plan.name,
+    });
+    setResult({
+      totalPrincipal: plan.totalPrincipal,
+      compoundProfit: plan.compoundProfit,
+      totalValue: plan.totalValue,
+      returnPercentage: plan.returnPercentage,
+      yearlyBreakdown: plan.yearlyBreakdown,
+    });
+    setCalculatedYears(plan.durationYears);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function handleCancelEdit() {
+    setEditingPlan(null);
+    setFieldErrors({});
+    setCalcError(null);
+    setFormValues((prev) => ({ ...prev, planName: "" }));
+  }
+
   async function handleSavePlan() {
     setSuccessBanner(null);
     setCalcError(null);
@@ -189,18 +222,36 @@ export default function HomePage() {
     setFieldErrors({});
     setIsSaving(true);
     try {
-      const created = await createPlanApi(parsed);
-      setPlans((prev) => [created, ...prev]);
-      setResult({
-        totalPrincipal: created.totalPrincipal,
-        compoundProfit: created.compoundProfit,
-        totalValue: created.totalValue,
-        returnPercentage: created.returnPercentage,
-        yearlyBreakdown: created.yearlyBreakdown,
-      });
-      setCalculatedYears(created.durationYears);
-      setFormValues((prev) => ({ ...prev, planName: "" }));
-      setSuccessBanner(`Saved "${created.name}" to your plans.`);
+      if (editingPlan) {
+        const updated = await updatePlanApi(editingPlan.id, parsed);
+        setPlans((prev) =>
+          prev.map((plan) => (plan.id === updated.id ? updated : plan))
+        );
+        setResult({
+          totalPrincipal: updated.totalPrincipal,
+          compoundProfit: updated.compoundProfit,
+          totalValue: updated.totalValue,
+          returnPercentage: updated.returnPercentage,
+          yearlyBreakdown: updated.yearlyBreakdown,
+        });
+        setCalculatedYears(updated.durationYears);
+        setEditingPlan(null);
+        setFormValues((prev) => ({ ...prev, planName: "" }));
+        setSuccessBanner(`Updated "${updated.name}" successfully.`);
+      } else {
+        const created = await createPlanApi(parsed);
+        setPlans((prev) => [created, ...prev]);
+        setResult({
+          totalPrincipal: created.totalPrincipal,
+          compoundProfit: created.compoundProfit,
+          totalValue: created.totalValue,
+          returnPercentage: created.returnPercentage,
+          yearlyBreakdown: created.yearlyBreakdown,
+        });
+        setCalculatedYears(created.durationYears);
+        setFormValues((prev) => ({ ...prev, planName: "" }));
+        setSuccessBanner(`Saved "${created.name}" to your plans.`);
+      }
     } catch (err) {
       if (err instanceof ApiClientError) {
         const mapped = mapBackendErrors(err);
@@ -210,7 +261,11 @@ export default function HomePage() {
         setCalcError(err.message);
       } else {
         setCalcError(
-          err instanceof Error ? err.message : "Failed to save investment plan."
+          err instanceof Error
+            ? err.message
+            : editingPlan
+              ? "Failed to update investment plan."
+              : "Failed to save investment plan."
         );
       }
     } finally {
@@ -226,6 +281,10 @@ export default function HomePage() {
     try {
       await deletePlanApi(id);
       setPlans((prev) => prev.filter((plan) => plan.id !== id));
+      if (editingPlan?.id === id) {
+        setEditingPlan(null);
+        setFormValues((prev) => ({ ...prev, planName: "" }));
+      }
     } catch (err) {
       setPlansError(
         err instanceof Error ? err.message : "Failed to delete plan."
@@ -261,9 +320,11 @@ export default function HomePage() {
               errors={fieldErrors}
               isCalculating={isCalculating}
               isSaving={isSaving}
+              editingPlanName={editingPlan?.name ?? null}
               onChange={handleFieldChange}
               onCalculate={() => void handleCalculate()}
               onSave={() => void handleSavePlan()}
+              onCancelEdit={handleCancelEdit}
             />
           </div>
 
@@ -281,6 +342,8 @@ export default function HomePage() {
           isLoading={isLoadingPlans}
           error={plansError}
           deletingId={deletingId}
+          editingId={editingPlan?.id ?? null}
+          onEdit={handleStartEdit}
           onDelete={(id) => void handleDeletePlan(id)}
           onRetry={() => void handleRetryPlans()}
         />
